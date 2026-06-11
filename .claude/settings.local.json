@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m venv venv)",
+      "Bash(py --version)",
+      "Bash(py -m venv venv)",
+      "Bash(netstat -ano)"
+    ]
+  }
+}

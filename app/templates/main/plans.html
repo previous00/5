@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}训练计划 - 健身管理系统{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>我的训练计划</h2>
+    <a href="{{ url_for('main.create_plan') }}" class="btn btn-primary">创建计划</a>
+</div>
+
+{% if plans %}
+<div class="row">
+    {% for plan in plans %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ plan.name }}</h5>
+                <p class="card-text text-muted">{{ plan.description or '暂无描述' }}</p>
+                <p class="small text-muted">创建于 {{ plan.created_at.strftime('%Y-%m-%d') }} | {{ plan.items.count() }} 个课程</p>
+                <a href="{{ url_for('main.plan_detail', plan_id=plan.id) }}" class="btn btn-outline-primary btn-sm">查看详情</a>
+                <a href="{{ url_for('main.edit_plan', plan_id=plan.id) }}" class="btn btn-outline-secondary btn-sm">编辑</a>
+                <form method="POST" action="{{ url_for('main.delete_plan', plan_id=plan.id) }}" class="d-inline" onsubmit="return confirm('确定删除此计划？')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <p class="text-muted">还没有训练计划</p>
+    <a href="{{ url_for('main.create_plan') }}" class="btn btn-primary">创建第一个计划</a>
+</div>
+{% endif %}
+{% endblock %}

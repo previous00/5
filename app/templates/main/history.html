@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}历史记录 - 健身管理系统{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>训练历史记录</h2>
+    <a href="{{ url_for('main.add_record') }}" class="btn btn-primary">记录训练</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end" id="filterForm">
+            <div class="col-md-4">
+                <label class="form-label">开始日期</label>
+                <input type="date" name="date_from" id="dateFrom" class="form-control" value="{{ date_from }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">结束日期</label>
+                <input type="date" name="date_to" id="dateTo" class="form-control" value="{{ date_to }}">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-outline-primary">筛选</button>
+                <a href="{{ url_for('main.history') }}" class="btn btn-outline-secondary">重置</a>
+            </div>
+            <div class="col-12">
+                <div id="dateError" class="text-danger small" style="display:none;">结束日期不能早于开始日期，请重新选择</div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if pagination and pagination.items %}
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>日期</th><th>项目</th><th>时长</th><th>状态</th><th>备注</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for record in pagination.items %}
+                <tr>
+                    <td>{{ record.training_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ record.course.name }}</td>
+                    <td>{{ record.duration_minutes }}分钟</td>
+                    <td>
+                        {% if record.status == 'completed' %}
+                        <span class="badge badge-completed">已完成</span>
+                        {% elif record.status == 'partial' %}
+                        <span class="badge badge-partial">部分完成</span>
+                        {% else %}
+                        <span class="badge badge-skipped">已跳过</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ record.notes or '-' }}</td>
+                    <td>
+                        <a href="{{ url_for('main.edit_record', record_id=record.id) }}" class="btn btn-sm btn-outline-secondary">编辑</a>
+                        <form method="POST" action="{{ url_for('main.delete_record', record_id=record.id) }}" class="d-inline" onsubmit="return confirm('确定删除？')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {{ 'disabled' if not pagination.has_prev }}">
+            <a class="page-link" href="{{ url_for('main.history', page=pagination.prev_num, date_from=date_from, date_to=date_to) }}">上一页</a>
+        </li>
+        {% for p in pagination.iter_pages() %}
+        {% if p %}
+        <li class="page-item {{ 'active' if p == pagination.page }}">
+            <a class="page-link" href="{{ url_for('main.history', page=p, date_from=date_from, date_to=date_to) }}">{{ p }}</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">...</span></li>
+        {% endif %}
+        {% endfor %}
+        <li class="page-item {{ 'disabled' if not pagination.has_next }}">
+            <a class="page-link" href="{{ url_for('main.history', page=pagination.next_num, date_from=date_from, date_to=date_to) }}">下一页</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+{% if not pagination %}
+<div class="text-center py-5">
+    <p class="text-muted">请修正日期范围后重新查询</p>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <p class="text-muted">暂无训练记录</p>
+    <a href="{{ url_for('main.add_record') }}" class="btn btn-primary">开始记录</a>
+</div>
+{% endif %}
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var dateFrom = document.getElementById('dateFrom');
+    var dateTo = document.getElementById('dateTo');
+    var form = document.getElementById('filterForm');
+    var errorDiv = document.getElementById('dateError');
+
+    function validateDates() {
+        if (dateFrom.value && dateTo.value && dateTo.value < dateFrom.value) {
+            errorDiv.style.display = 'block';
+            dateTo.classList.add('is-invalid');
+            return false;
+        }
+        errorDiv.style.display = 'none';
+        dateTo.classList.remove('is-invalid');
+        return true;
+    }
+
+    dateFrom.addEventListener('change', function() {
+        if (dateTo.value) validateDates();
+        if (dateFrom.value) dateTo.min = dateFrom.value;
+    });
+
+    dateTo.addEventListener('change', function() {
+        validateDates();
+    });
+
+    form.addEventListener('submit', function(e) {
+        if (!validateDates()) {
+            e.preventDefault();
+            alert('结束日期不能早于开始日期，请重新选择！');
+        }
+    });
+
+    if (dateFrom.value) dateTo.min = dateFrom.value;
+});
+</script>
+{% endblock %}

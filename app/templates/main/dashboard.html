@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}首页 - 健身管理系统{% endblock %}
+{% block content %}
+<h2 class="mb-4">欢迎回来，{{ current_user.username }}！</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <h2>{{ plans_count }}</h2>
+            <p class="text-muted">训练计划</p>
+            <a href="{{ url_for('main.plans') }}" class="btn btn-outline-primary btn-sm">查看计划</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <h2>{{ total_records }}</h2>
+            <p class="text-muted">累计训练次数</p>
+            <a href="{{ url_for('main.history') }}" class="btn btn-outline-primary btn-sm">查看历史</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <h2>{{ today_records|length }}</h2>
+            <p class="text-muted">今日已训练</p>
+            <a href="{{ url_for('main.add_record') }}" class="btn btn-outline-primary btn-sm">记录训练</a>
+        </div>
+    </div>
+</div>
+
+{% if today_records %}
+<div class="card mt-4">
+    <div class="card-header"><h5 class="mb-0">今日训练记录</h5></div>
+    <div class="card-body">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>项目</th><th>时长</th><th>状态</th><th>备注</th></tr>
+            </thead>
+            <tbody>
+                {% for record in today_records %}
+                <tr>
+                    <td>{{ record.course.name }}</td>
+                    <td>{{ record.duration_minutes }}分钟</td>
+                    <td>
+                        {% if record.status == 'completed' %}
+                        <span class="badge badge-completed">已完成</span>
+                        {% elif record.status == 'partial' %}
+                        <span class="badge badge-partial">部分完成</span>
+                        {% else %}
+                        <span class="badge badge-skipped">已跳过</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ record.notes or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

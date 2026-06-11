@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}课程管理 - 健身管理系统{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>课程管理</h2>
+    <a href="{{ url_for('admin.create_course') }}" class="btn btn-primary">新增课程</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('admin.courses') }}" class="btn btn-sm {{ 'btn-primary' if not current_category else 'btn-outline-primary' }}">全部</a>
+            {% for cat in categories %}
+            <a href="{{ url_for('admin.courses', category=cat) }}" class="btn btn-sm {{ 'btn-primary' if current_category == cat else 'btn-outline-primary' }}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if courses %}
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>名称</th><th>分类</th><th>时长</th><th>描述</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>{{ course.name }}</td>
+                    <td><span class="badge bg-info">{{ course.category }}</span></td>
+                    <td>{{ course.duration_minutes }}分钟</td>
+                    <td>{{ course.description or '-' }}</td>
+                    <td>
+                        <a href="{{ url_for('admin.edit_course', course_id=course.id) }}" class="btn btn-sm btn-outline-secondary">编辑</a>
+                        <form method="POST" action="{{ url_for('admin.delete_course', course_id=course.id) }}" class="d-inline" onsubmit="return confirm('确定删除此课程？')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <p class="text-muted">暂无课程数据</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ plan.name }} - 健身管理系统{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{{ plan.name }}</h2>
+    <a href="{{ url_for('main.plans') }}" class="btn btn-outline-secondary">返回列表</a>
+</div>
+
+{% if plan.description %}
+<p class="text-muted">{{ plan.description }}</p>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">计划内容</h5></div>
+            <div class="card-body">
+                {% if items %}
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr><th>星期</th><th>课程</th><th>时长</th><th>操作</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.DAY_NAMES[item.day_of_week - 1] }}</td>
+                            <td>{{ item.course.name }}</td>
+                            <td>{{ item.course.duration_minutes }}分钟</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('main.remove_plan_item', plan_id=plan.id, item_id=item.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">移除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted mb-0">还没有添加课程</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">添加课程</h5></div>
+            <div class="card-body">
+                {% if form.course_id.choices %}
+                <form method="POST" action="{{ url_for('main.add_plan_item', plan_id=plan.id) }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.course_id.label(class="form-label") }}
+                        {{ form.course_id(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.day_of_week.label(class="form-label") }}
+                        {{ form.day_of_week(class="form-select") }}
+                    </div>
+                    {{ form.submit(class="btn btn-primary w-100") }}
+                </form>
+                {% else %}
+                <p class="text-muted">暂无可用课程，请联系管理员添加</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}记录训练 - 健身管理系统{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title mb-4">记录训练</h3>
+                {% if form.course_id.choices %}
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.course_id.label(class="form-label") }}
+                        {{ form.course_id(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.plan_id.label(class="form-label") }}
+                        {{ form.plan_id(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.training_date.label(class="form-label") }}
+                        {{ form.training_date(class="form-control", type="date") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.duration_minutes.label(class="form-label") }}
+                        {{ form.duration_minutes(class="form-control") }}
+                        {% for error in form.duration_minutes.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.status.label(class="form-label") }}
+                        {{ form.status(class="form-select") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control", rows=3) }}
+                    </div>
+                    <div class="d-flex gap-2">
+                        {{ form.submit(class="btn btn-primary") }}
+                        <a href="{{ url_for('main.history') }}" class="btn btn-secondary">取消</a>
+                    </div>
+                </form>
+                {% else %}
+                <p class="text-muted">暂无可用课程，请联系管理员添加课程后再记录训练</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
